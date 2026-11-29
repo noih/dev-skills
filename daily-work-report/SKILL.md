@@ -29,19 +29,19 @@ project names, and completion stages clear for readers without engineering conte
 - Before discovery, establish the work-project allowlist and personal-project
   exclusions from the user's instructions or applicable private local context.
   Keep actual organization names, repository roots, and mappings outside this
-  public skill. Do not assume every local project or BB thread is work-related.
+  public skill. Do not assume every local project or agent session is work-related.
   If scope is still unknown, ask once and collect only already-confirmed work.
-  Apply the same scope to BB, native transcripts, Git, project issues, meetings,
-  work conversations, and the final report.
+  Apply the same scope to terminal and thread records, native transcripts, Git,
+  project issues, meetings, work conversations, and the final report.
 - If plans for the target day are missing, ask once while collecting progress.
   Bundle any invitation to add meetings, communication, or other unrecorded work.
   Do not ask again for plans already explicitly provided for that day.
 
 ## 2. Collect Read-Only Evidence
 
-Check BB, native Claude Code, and native Codex as complementary sources, regardless
-of where this report is being drafted. Finding BB activity does not finish
-discovery. Skip unavailable sources and record material coverage gaps; do not
+Check available BB threads, Herdr Core terminals, and native Claude Code and Codex
+transcripts as complementary sources, regardless of where the report is drafted.
+Skip unavailable sources and record material coverage gaps; do not
 install tools or resume sessions to inspect history. For native discovery, read
 [Native session evidence](references/native-sessions.md).
 
@@ -49,13 +49,21 @@ install tools or resume sessions to inspect history. For native discovery, read
    `bb-cli` or live help. Inspect projects and both current and archived sessions:
    `bb status --json`, `bb project list --json`, `bb thread list --json`, and
    `bb thread list --archived --json`. Include accessible hidden sessions when
-   relevant and account for listing limits. Also discover native Claude Code and
-   Codex transcripts, using project metadata to filter before reading content.
+   relevant and account for listing limits. For Herdr Core, use `hc ls --all --json`
+   to include retained finished terminals. Match the launch `cwd` to the work
+   allowlist, using `hc get <id> --json` for the current `foreground.cwd` when needed.
+   Also discover native Claude Code and Codex transcripts, using project metadata
+   to filter before reading content.
 2. Find activity in the reporting period, including standalone or unfinished
    discussions, requirements, coordination, documents, investigation, development,
    and QA. A leader, child session, commit, or file change is not required.
 3. Read dated BB events with `bb thread log <id> --all --json` or sequence
    pagination, and dated native transcript events for the same reporting window.
+   For in-scope Herdr Core terminals, `hc read <id>` shows the current screen.
+   Request recent history with `hc read --lines 100 <id>` when needed and
+   permitted, since it may briefly scroll an interactive terminal. Corroborate
+   undated text with dated evidence before assigning it to the period.
+   Report material gaps if the available scrollback is incomplete.
    Prioritize the day's requests, corrections, analysis, and conclusions; read
    earlier context and tool results as needed. Metadata only aids discovery:
    `updatedAt`, opening, renaming, marking read, and archiving are not work evidence.
@@ -75,10 +83,11 @@ install tools or resume sessions to inspect history. For native discovery, read
 5. Group by the actual project and problem, not merely session title or parent.
    Sessions can span repositories. Consolidate discussion, implementation, and QA
    records without losing distinct advances or counting the same work twice.
-   BB may mirror a native session: correlate provider session IDs when available,
-   otherwise use project, timestamps, and matching content. Count mirrored events,
-   resumed/forked history, and parent/child summaries only once; preserve distinct
-   later work. In mixed-project sessions, include only in-scope work items.
+   BB and Herdr Core may show the same activity as a native transcript. Correlate
+   provider session IDs when available, otherwise use project, timestamps, and
+   matching content. Count mirrored events, resumed/forked history, and
+   parent/child summaries only once. Preserve distinct later work. In
+   mixed-project sessions, include only in-scope work items.
 6. Resolve conflicts chronologically using validation and decision records.
    A failed full run followed by focused fixes does not prove another full run
    passed. Accept the user's account of unrecorded work without requiring a

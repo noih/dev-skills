@@ -115,7 +115,18 @@ Then:
 
 ## Spawning and cleanup
 
-- Use the harness's thread or agent mechanism, so the delegated agent has an isolated context and can be waited on and messaged; use native subagents when it has none. Follow the harness's own guide for commands. In bb, pass `--provider`, `--model`, `--reasoning-level` and `--permission-mode auto` explicitly.
+- Honor the user's choice of host. For follow-ups, use the host and ID that already own the worker. For a new assignment, use `hc` in a Herdr Core terminal (`HC_TERMINAL_ID`) or `bb thread` in a BB thread (`BB_THREAD_ID`). If both markers are present, use the host that delivered the assignment. When the host is unclear or its controls are unavailable, use a permitted native subagent, or use `hc` if available when the work calls for an attachable terminal. Launch the assignment only once.
+- Claude Code and Codex can each act as driver or worker on either host. On Herdr Core, consult `hc --skill` and `hc templates`. Use a template matching the chosen provider, model, effort and permissions, or launch the corresponding interactive CLI directly in the assigned checkout. Choose the command for the assigned worker and pass any required permission flags at launch.
+
+  ```sh
+  # Claude Code
+  hc run --bg --cwd "$checkout" claude --model "$model" --effort "$effort" "$brief"
+  # Codex
+  hc run --bg --cwd "$checkout" codex --no-daemon -m "$model" -c "model_reasoning_effort=\"$effort\"" "$brief"
+  ```
+
+- Keep the returned Herdr Core terminal ID for `hc send`, `hc wait` and `hc read`. If a launch reports `first_message.sent: false`, read the terminal and resolve readiness before sending the brief. For an uncertain delivery, inspect the output before retrying. After acceptance, use `hc kill <id>` for a still-running worker and `hc rm <id>` for its finished terminal. Limit cleanup to terminals you created for this task.
+- In BB, consult its current spawn help and pass `--provider`, `--model`, `--reasoning-level` and `--permission-mode auto` explicitly.
 - Keep working on whatever does not depend on the delegated agent. Prefer completion notifications and bounded waits over polling. Silence or age alone is not a stall: inspect recent output, steer first, and replace the agent only when recovery requires it.
 - After a provider failure, inspect thread state, saved work and resource ownership before retrying. Do not replay an operation whose outcome is unknown.
 - Resources a delegated agent starts follow the lifecycle rules in `testing` and `project-context` when available: an owned handle, a cleanup method, a verified exit. Before removing an agent, confirm its writes have stopped and its resources are closed or accepted by the driver. Removing a thread does not clean up its processes or files.
