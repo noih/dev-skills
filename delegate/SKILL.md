@@ -10,11 +10,13 @@ The agent that holds the goal is the **driver**. It discusses requirements, writ
 
 ## When to delegate
 
-Every request the driver makes re-reads its whole context at its own model's price, so size a job by the requests it will take through repair and acceptance, not by its difficulty.
+Every request the driver makes re-reads its whole context at its own model's price. A handoff has its own price: the brief, the agent's start-up, every later message to it, the wait and the acceptance, and all of these again when its input changes. Size a job by the requests the driver and the agent will both spend through repair and acceptance, not by its difficulty.
 
-When an agreed plan moves into execution, a driver above the Strong tier of the [model table](#model-and-reasoning) hands each independently checkable deliverable to one Strong agent. When verification starts, a driver on any tier hands a multi-step run with agreed cases to the lightest tier the table allows. First record in the spec or task record any decision the agent would need; missing context is a reason to record it, not to keep the work.
+When an agreed plan moves into execution, a driver above the Strong tier of the [model table](#model-and-reasoning) hands each deliverable to one Strong agent. A deliverable is the smallest part the user could accept on its own, with its own acceptance check; one item of a task list, one file or one layer of a capability (UI, mock, client) is not one. When verification starts, a driver on any tier hands a multi-step run with agreed cases to the lightest tier the table allows. First record in the spec or task record any decision the agent would need; missing context is a reason to record it, not to keep the work.
 
-Keep a deliverable only for one of these, stated in one line:
+When the user is trying delivered work and reporting what they find, `punch-list` applies first when available: the agent holding the batch makes the fixes, scheduled verification waits for its checkpoint, and the checkpoint's batched run is what goes down. Do not hand a single fix to another agent to verify, and do not pause a running agent to make one.
+
+Keep a deliverable only for one of these, stated in one line before the first edit:
 
 - It takes about the requests of a brief plus an acceptance pass.
 - It is the diagnosis of a failure whose cause is unknown. Diagnosis, the fix and judging whether it worked stay with one owner; collecting evidence for that judgment, such as a capture or a test run, can still go.
@@ -40,7 +42,10 @@ Work larger than one context stays with the driver: keep a short current-state n
 A deliverable is ready to hand down when:
 
 - The spec or task record settles the expected behavior, boundaries and acceptance checks, so the agent can start by reading it.
-- The agent can own its write scope.
+- Its inputs exist now: a named revision, a diff that has stopped changing, written cases.
+- The agent can own its write scope and whatever its run needs stable, under the [ownership rule](#rules).
+
+When one of these is missing, supply it, wait for it, or queue the work behind whoever holds the resource, and then hand it down. A deliverable that is not ready yet is not a reason to keep it.
 
 A change to behavior at a security, money, concurrency, data-integrity or cross-system contract boundary goes down only after the driver has settled the guarantee and written it as a check that fails on a wrong implementation. At acceptance the driver reads that diff at `high` and reruns those checks itself. A guarantee that cannot be written as a check stays with the driver; the separable rest still goes.
 
@@ -54,6 +59,12 @@ The driver is the escalation path and needs no user. On a return, and at accepta
 
 Only a decision that is the user's waits for the user, and only the dependent work waits.
 
+Before the third message that changes an agent's scope, supplies something its brief lacked, or tells it to wait, pause or hand back, name what kept the original brief from completing. Count per deliverable, across replacement agents and whoever started the exchange; a message that only says the record changed counts. Findings and acceptance results for the agent's own deliverable do not count. A stop that protects shared state, or one the user asks for, is sent at once. Then act on the cause:
+
+- An input is still missing or still changing: park the deliverable until it exists.
+- The inputs and the check are now stable: the same agent finishes.
+- The plan is overturned, or the same item has come back a second time: cause 3 above applies.
+
 Accept against the original requirement, not the report: read the diff, read the evidence for each acceptance item, and rerun the check that decides. After parallel deliverables merge, rerun the checks whose call paths they share.
 
 When a decision exceeds the driver’s capability, it asks the strongest model for a ruling; when the ruling and the fix cannot be separated, the strongest model takes that item to acceptance.
@@ -61,14 +72,19 @@ When a decision exceeds the driver’s capability, it asks the strongest model f
 ## Rules
 
 - **Only the driver delegates.** A delegated agent does not spawn further agents; it returns the need to the driver.
-- **At most three delegated agents run at once.** Run dependent work sequentially.
-- **One owner per write scope and per shared environment.** An agent that writes gets files or a checkout nobody else writes, the driver included, until it returns. Whoever started a shared service owns it. Nobody else resets or restarts it, or changes its source, data or runtime while a run depends on it.
-- **Delegated agents are short-lived.** One that runs out of context returns what it has to the driver, who finishes the rest or briefs a fresh agent from its own record. A delegated agent never hands over directly to a successor.
+- **Spawn an agent when its input exists.** It must be able to take its first real step on what exists now and finish without a start signal or a handback from the driver. A reviewer starts after the diff it reviews has stopped changing, a verification run after the required review fixes have landed. Do not start an agent to wait for a signal; setup that touches nothing still under change goes in the same brief as the run.
+- **At most three delegated agents are open at once.** One that waits counts.
+- **One owner per write scope and per shared environment.** An agent that writes gets a checkout nobody else writes, the driver included, until it returns. Separate files in a shared checkout are enough only when nothing runs against that checkout until every writer has returned, because writers there share its git index, generated files, type check and dev server. Otherwise parallel writers each get a worktree, or they run one after another. A whole-project check or a live run needs a tree nobody is changing. What a worktree cannot isolate, such as a shared service, a signing key or a test account, has one user at a time. Whoever started a shared service owns it. Nobody else resets or restarts it, or changes its source, data or runtime while a run depends on it. Commit only your own paths: another session may be working in the same checkout.
+- **One agent, one deliverable.** It keeps that deliverable through repairs, so a message to it is a repair, an answer to a question it returned, or a stop. A different deliverable, the next ticket or a check of work it was not briefed on goes to a new agent with its own brief; a new message, a failed check or a new ticket number alone does not make a different deliverable. A browser, server or data set the next agent needs is handed over under the lifecycle rules in `testing` when available, not rebuilt. An agent that runs out of context returns what it has to the driver, who finishes the rest or briefs a fresh agent from its own record. A delegated agent never hands over directly to a successor.
 - **The user's limits travel with the brief.** Read-only, once-only, resource and policy restrictions bind every delegated agent.
 
 ## Brief
 
-Point to the existing spec, script or cases. Give the agent its outcome, scope, acceptance check and what evidence to return. Add only the context it cannot get there, such as a ruled-out diagnosis, a sensitive boundary, a budget or a live resource it must clean up. Pass on the user's limits and tell the agent to return unresolved decisions to the driver. It owns routine execution and repair within scope. A verification brief names the scope to run and whether it ends with the full suite.
+Requirements travel in the record, not in messages. Point to the existing spec, script or cases; for work too small for a spec, the tracker issue or the task record is the record. Verification cases live in a file the brief points to: the spec's scenarios, an acceptance list or the punch-list intake. When expected behavior, an acceptance check or a case changes after the brief, change the record first and send the agent only the place that changed. A worktree sees only committed files, so commit the record or point to a path every agent can read.
+
+Give the agent its outcome, scope, acceptance check and what evidence to return. Add only the context it cannot get from the record, such as the revision to work from, a ruled-out diagnosis, a sensitive boundary, a budget or a live resource it must clean up. Pass on the user's limits and tell the agent to return unresolved decisions to the driver. It owns routine execution and repair within scope. Tell an agent that runs checks or drives a browser to load `testing` when available.
+
+A verification brief names the revision, the cases, the scope to run and whether it ends with the full suite. A full run names the suite and who asked for it: the user, or a gate in the project's own instructions. When the user's "full" or "complete" could mean the whole suite or everything this change touches, settle which before handing the run down.
 
 A reviewer gets the original goal, the applicable requirements and decisions, the current diff, relevant call paths and test evidence. It does not get your reasoning about why the change is right.
 
@@ -115,7 +131,7 @@ Then:
 
 ## Spawning and cleanup
 
-- Honor the user's choice of host. For follow-ups, use the host and ID that already own the worker. For a new assignment, use `hc` in a Herdr Core terminal (`HC_TERMINAL_ID`) or `bb thread` in a BB thread (`BB_THREAD_ID`). If both markers are present, use the host that delivered the assignment. When the host is unclear or its controls are unavailable, use a permitted native subagent, or use `hc` if available when the work calls for an attachable terminal. Launch the assignment only once.
+- Honor the user's choice of host. For follow-ups on the same deliverable, use the host and ID that already own the worker. For a new assignment, use `hc` in a Herdr Core terminal (`HC_TERMINAL_ID`) or `bb thread` in a BB thread (`BB_THREAD_ID`). If both markers are present, use the host that delivered the assignment. When the host is unclear or its controls are unavailable, use a permitted native subagent, or use `hc` if available when the work calls for an attachable terminal. Launch the assignment only once.
 - Claude Code and Codex can each act as driver or worker on either host. On Herdr Core, consult `hc --skill` and `hc templates`. Use a template matching the chosen provider, model, effort and permissions, or launch the corresponding interactive CLI directly in the assigned checkout. Choose the command for the assigned worker and pass any required permission flags at launch.
 
   ```sh
@@ -127,6 +143,6 @@ Then:
 
 - Keep the returned Herdr Core terminal ID for `hc send`, `hc wait` and `hc read`. If a launch reports `first_message.sent: false`, read the terminal and resolve readiness before sending the brief. For an uncertain delivery, inspect the output before retrying. After acceptance, use `hc kill <id>` for a still-running worker and `hc rm <id>` for its finished terminal. Limit cleanup to terminals you created for this task.
 - In BB, consult its current spawn help and pass `--provider`, `--model`, `--reasoning-level` and `--permission-mode auto` explicitly.
-- Keep working on whatever does not depend on the delegated agent. Prefer completion notifications and bounded waits over polling. Silence or age alone is not a stall: inspect recent output, steer first, and replace the agent only when recovery requires it.
+- Keep working on whatever does not depend on the delegated agent. When nothing independent is left, end the turn with one status line and let the host's completion notice resume you; on a host that cannot resume you, make one wait that covers the expected run. Never loop short waits, sleeps or log reads. Look at an agent's state on a reported blocker, a missed deadline or a failed delivery. Silence or age alone is not a stall: inspect recent output, steer first, and replace the agent only when recovery requires it.
 - After a provider failure, inspect thread state, saved work and resource ownership before retrying. Do not replay an operation whose outcome is unknown.
 - Resources a delegated agent starts follow the lifecycle rules in `testing` and `project-context` when available: an owned handle, a cleanup method, a verified exit. Before removing an agent, confirm its writes have stopped and its resources are closed or accepted by the driver. Removing a thread does not clean up its processes or files.
