@@ -1,33 +1,97 @@
-# BDD Examples
+# BDD Reference
 
-Read for deterministic contract/adoption boundaries or scenario wording, error and boundary examples, structured inputs, and shared context/metadata. Business policies and values below are illustrative, not default requirements; tags, tables, and Background are optional. Gherkin snippets illustrate wording and may need a Feature wrapper to form a complete `.feature` file.
+Read for the example table, binding without feature files, the adoption record, step vocabulary and feature wording. Business policies and values below are illustrative, not default requirements. Gherkin snippets illustrate wording and may need a Feature wrapper to form a complete `.feature` file.
 
-## Deterministic contract and adoption
+## Example table
+
+Illustrative request: "let customers cancel their orders". Before the spec is drafted, the reply carries the rows whose outcome depends on how the request is read:
+
+```
+# | Rule                     | Example                                   | Outcome                                  | Status
+1 | Cancel before shipment   | order paid, not shipped; customer cancels | cancelled; full refund                   | proposed (other reading: refund minus a fee)
+2 | No cancel after shipment | order shipped; customer cancels           | rejected; order stays shipped; no refund | proposed (other reading: becomes a return request)
+3 | Only the buyer cancels   | another customer cancels the order        | rejected; order unchanged                | settled: <account-ownership decision>
+```
+
+The user confirms row 1, corrects row 2 and adds a case nobody asked about:
+
+```
+1 | Cancel before shipment            | order paid, not shipped; customer cancels  | cancelled; full refund                                   | agreed
+2 | After shipment, cancel is a return | order shipped; customer cancels            | order stays shipped; return request opened; no refund    | agreed (corrected)
+3 | Only the buyer cancels            | another customer cancels the order         | rejected; order unchanged                                | settled: <account-ownership decision>
+4 | Partial shipment                  | two of three items shipped; customer cancels | unshipped item cancelled and refunded; shipped items stay | agreed (added)
+```
+
+These four rows become the spec's scenarios. The table is only for what needed an answer: the spec still gets its main-path scenario, and the refund provider's error codes or the maximum length of a cancellation reason go to lower-layer tests, not to the table.
+
+## Binding without feature files
+
+Where the project declares no binding, the spec's scenario and a test share a name. In the spec tool's format:
+
+```
+#### Scenario: After shipment, cancel is a return
+- WHEN a customer cancels an order that has shipped
+- THEN the order stays shipped
+- AND a return request is opened for it
+- AND no refund is issued
+```
+
+In the test suite, at the layer that observes all three outcomes:
+
+```
+test "After shipment, cancel is a return"
+  given a shipped order
+  when  the customer cancels it
+  assert the order status is still shipped
+  assert one return request exists for the order
+  assert no refund was issued
+```
+
+Searching for the scenario name finds the test. Where the framework's naming cannot carry it, note the test's location beside the scenario or in the acceptance report. The shared name makes the test findable; the three assertions are what make it coverage. A scenario with no such test is one line in the acceptance report: `Gap: "Partial shipment" has no test asserting the refund amount.`
+
+## Records and adoption
 
 | Artifact | Role |
 | --- | --- |
-| OpenSpec main specs | Current requirement intent/index in the spec tool's supported format. |
-| Active change/delta | Proposed behavior evolution and recorded decisions; read with main intent until sync/archive. Proposals alone are not agreed acceptance. |
-| Archives | Historical requirements/decisions/evidence, not a second current scenario authority. |
-| `.feature` | Agreed acceptance scenarios for the current branch/commit in the deterministic workflow. |
-| Bindings and runner/generator configuration | Versioned executable setup/actions/assertions and deterministic tool inputs. |
+| Spec tool's main specs | Current requirement intent: rules and agreed scenarios in the tool's supported format. |
+| Active change or delta | Proposed behavior and recorded decisions; read with main intent until it is synced or archived. A proposal alone is not agreed acceptance. |
+| Archives | History of requirements, decisions and evidence; never a second current authority. |
+| Named tests | Without feature files: the executable evidence for each agreed scenario. |
+| `.feature`, where adopted | Step detail for the agreed scenarios of the current branch or commit, under the spec scenario's name. |
+| Step bindings and runner or generator configuration, where adopted | Versioned setup, actions and assertions, and the tool's inputs. |
 | Generated tests, if used | Derived output; regenerate from source, never hand-edit. |
 
-Link requirements and features using existing conventions; no mandatory one-to-one names or new registry. A direct Gherkin runner needs no generated test file. Either path must consume versioned feature/binding source without a model interpreting/translating scenarios or supplying bindings during generation/execution. This governs scenario-to-test plumbing; model calls in an AI product under test remain allowed. AI authoring before source review is allowed; AI-written standalone tests without this connection do not establish deterministic feature execution. Before running generated tests, regenerate from current inputs or verify that committed output matches them; read-only stale output is not current evidence.
+**The adoption record.** A project that uses feature files says so in its instructions or testing guide: which suites are feature-driven (a project may hold both kinds), the feature and step paths, the one command that generates and runs them, and who reads the features or the report. An agent reads this record; it does not infer adoption from a stray `.feature` file or decide it for a task.
 
-**Evidence follows the requirement's nature.** The feature/binding connection applies to requirements whose evidence is a scenario: flows and cross-role business rules. An endpoint contract, validation, error, or boundary requirement is evidenced by a named lower-layer test, and performance or scale by an external check recorded as outside the default run; neither is a downgrade of deterministic acceptance. Do not write a boundary case as a scenario merely to have evidence.
+**What makes feature files pay.** When the user asks whether to adopt, or to extend adoption to another suite, weigh these and give a recommendation; the decision is theirs.
 
-For example, a feature branch changes the maximum reservation duration from 120 to 180 minutes. Record the delta/decision, update the branch's feature boundaries and affected bindings/product together, and retain the archive's 120-minute history. Before sync, main intent plus the agreed active delta explains the branch's intended behavior. After a merge or rollback, reconcile these artifacts; do not select the globally newest timestamp or overwrite history to resolve disagreement.
+- For: someone reads the features or a report generated from them to confirm behavior; the flows span several roles or steps and are rerun against a real server; a new scenario is mostly composed from steps that already exist; the owner wants a readable contract that is also executable.
+- Against: the features were converted one for one from existing tests; nearly every step line has its own definition, so nothing is reused; nobody reads the features or the report.
 
-**OpenSpec integration is a compatibility boundary.** Preserve the installed version's required Markdown structure. A scenario containing only a feature link, or a custom artifact schema, does not by itself prove native validator, sync/merge, or archive compatibility. Check those operations against the installed version before adopting such a representation. Record unresolved integration honestly; this skill does not supply a converter or claim working support. Existing historical snapshots may remain; new scenario snapshots must be mechanical, tied to the source revision, and labelled historical rather than maintained as current copies. Sync/archive occurs only within the task's authorization; report pending lifecycle work without claiming completion.
+When the question comes up and a suite shows the signs against, report that with the numbers. Do not audit suites unasked, and do not migrate one away on your own judgment.
 
-**Adoption is scoped.** Deterministic execution is the default for new executable BDD acceptance and existing feature-driven projects; the task need not repeat the word deterministic. Legacy projects may keep their existing spec/test conventions until migration is in scope. When deterministic acceptance is requested but no feature runner/binding path exists, ordinary passing tests and Markdown scenarios remain useful evidence but do not satisfy that gate for scenario-evidenced requirements. During authorized adoption, draft `.feature` source and continue independent discovery while reporting the missing connection. Retain spec-required legacy Markdown during explicitly incomplete migration as transitional content, not a second current scenario authority; compatibility/integration gaps prevent migration completion. Reuse compatible project tooling and tests; do not demand wholesale migration, install tools for discussion/editorial work, or ask again for already-authorized setup. Unresolved material choices follow the existing authority rules.
+**In a feature-driven project.** Link requirements and features by the project's existing conventions; no registry is needed. A direct Gherkin runner and deterministic generation are both valid; before running generated tests, regenerate from current inputs or verify that committed output matches them. Draft features written before the runner is connected show scenario design, not executable evidence, and the missing connection is a reported gap. Suites that have not been migrated keep their conventions until migration is in scope; do not demand wholesale migration or ask again for setup that is already authorized.
 
-**Acceptance checks identities and assertions.** Enumerate the required scenarios and each Scenario Outline's Examples rows from current source, then reconcile them with actual runner results and binding assertions. Existing runner identities or feature path/scenario/row references are sufficient; do not invent an ID service. Counts alone can conceal omitted cases replaced by unrelated ones. Inspect every required outcome, including unchanged state and prohibited side effects. Required skipped, pending, filtered/excluded, undefined, ambiguous, or otherwise unexecuted cases are gaps; a successful exit or unrelated green suite cannot pass them. Preserve retry/failure evidence and explicit waivers under existing testing rules. Keep additional security and implementation-risk tests.
+For example, a feature branch changes the maximum reservation duration from 120 to 180 minutes. Record the delta and the decision, update the branch's spec scenario, feature rows, bindings and product together, and leave the archive's 120-minute history alone. After a merge or rollback, reconcile these artifacts; do not pick the newest timestamp or overwrite history to settle a disagreement.
 
-Evidence inputs include feature/binding content, tool/dependency versions, generator/runner configuration and filters, fixtures/environment, product revision, and requirement/change references. Reuse results only while their relevant inputs remain valid; no fresh run is needed solely for a handoff or commit with unchanged content.
+**Spec tool compatibility.** Preserve the installed spec tool's required Markdown structure. A scenario that contains only a link to a feature, or a custom artifact schema, does not by itself pass the tool's validator, sync or archive: check those operations against the installed version before adopting such a representation, and record unresolved integration as a gap. Sync and archive happen only within the task's authorization; report pending sync or archive rather than claiming it happened.
 
-## Business event versus UI choreography
+## Step vocabulary
+
+Most of the cost of a feature suite is step code, and most of the saving comes from not writing it twice.
+
+- Write Given steps against the API or service layer, not the screen. State set up through a UI is slow and breaks for unrelated reasons.
+- Where domain verbs repeat across scenarios (submit, approve, reject, settle), keep one small shared vocabulary and compose new scenarios from it. Look for an existing step before writing a new one.
+- Use Examples rows when several cases follow one rule with different values.
+- A step that only one scenario will ever use is fine when the alternative is a vague step with hidden branches.
+
+## Feature wording
+
+- **Given** states the initial context independently for each scenario, **When** the meaningful business event, and **Then** its observable results, including side effects that must not occur. A Background describes context applied afresh to each scenario, not state carried between scenarios.
+- Example tables, outlines and shared backgrounds are for understanding; use them only when they help. A journey scenario is appropriate when cross-capability behavior needs proof.
+- Where the project can lint feature files, it may enforce a maximum number of Examples rows and reject error codes or implementation detail in steps. This is an option, not a requirement.
+
+### Business event versus UI choreography
 
 For an illustrative rule that only members may reserve a room:
 
@@ -48,7 +112,7 @@ Scenario: A member reserves an available room
 
 Selectors and navigation belong in test implementation unless the UI interaction is itself the specified contract. A journey may include several meaningful events when their sequence is what needs proof; do not split it into order-dependent scenarios merely to keep one When.
 
-## Business rule versus error enumeration
+### Business rule versus error enumeration
 
 For an illustrative rule that only members may reserve a room:
 
@@ -76,7 +140,7 @@ Scenario: A guest cannot reserve a room
 
 Each error's status, code, and field belong in a boundary-layer test that sends a real request through the application's entry point; similar errors share one table-driven test.
 
-## Boundary Scenario Outline
+### Boundary Scenario Outline
 
 Illustrative agreed rule: reservations last at least 30 and at most 120 whole minutes, inclusive. Boundary rows distinguish inclusion from an off-by-one error; they are not a required number of examples.
 
@@ -97,7 +161,7 @@ Scenario Outline: Enforce reservation duration limits
 
 Each row has fresh initial context. Do not let an accepted row consume availability for a later row. Beyond a handful of rows, or when the values are technical, write a table-driven lower-layer test instead.
 
-## Structured inputs
+### Structured inputs
 
 A data table supplies one scenario's structured input; it is not a set of independently executed Examples rows. Illustrative agreed rule: a reservation import containing overlapping intervals is rejected atomically.
 
@@ -114,7 +178,7 @@ Scenario: Reject an overlapping reservation import
 
 Use a Doc String when exact multiline business content, such as an agreed notice text, is part of the rule; wire formats such as JSON bodies belong in boundary-layer tests, which assert them semantically unless formatting is part of the agreed contract.
 
-## Background and metadata
+### Background and metadata
 
 Illustrative agreed rule: only a reservation's owner may cancel it. Share short, relevant context; keep scenario-specific state visible. The optional tag below is useful only if the project's existing tooling/report uses it; a stable scenario name can provide traceability on its own.
 

@@ -1,6 +1,6 @@
 # Executable BDD Tooling
 
-Read when adopting/configuring a BDD runner or generating/running tests. Use [SKILL.md](SKILL.md#drive-tests-from-scenarios) for the deterministic contract and [REFERENCE.md](REFERENCE.md#deterministic-contract-and-adoption) for adoption/ownership boundaries.
+Read only in a project that has adopted `.feature` files, or once the user has decided to adopt them, when configuring a runner or generating and running tests. [SKILL.md](SKILL.md#bind-each-scenario-to-a-test) holds the binding rules and [REFERENCE.md](REFERENCE.md#records-and-adoption) the adoption record.
 
 ## Choose And Integrate
 
@@ -21,7 +21,7 @@ Use the project's package manager, environment, dependency constraints, and lock
 | Python with a direct feature runner | `behave` | `behave` reads features directly | Feature directory containing `steps/` and Python step implementations |
 | .NET test project | One matching `Reqnroll.NUnit`, `Reqnroll.MSTest`, or `Reqnroll.xUnit` package | MSBuild generates test classes; existing test framework runs them | Existing test SDK/adapter, included features and compiled `[Binding]` classes |
 
-The matrix is non-exhaustive: for unlisted languages/test frameworks, use a compatible feature runner following its version-specific primary documentation and verify the real feature/binding connection and execution of every required case; if no viable runner path exists, report an integration gap rather than treating passing ordinary tests as deterministic acceptance.
+The matrix is non-exhaustive: for unlisted languages/test frameworks, use a compatible feature runner following its version-specific primary documentation and verify the real feature/binding connection and execution of every required case; if no viable runner path exists, report an integration gap rather than treating passing ordinary tests as feature-driven acceptance.
 
 Bind every step to real setup/action/assertions and inspect required outcomes, including state and prohibited side effects. Tool installation, discovery, generated empty methods, or a dry run alone is not acceptance. Prefer service/API/domain fixtures when they prove the behavior; browser tooling is needed only for browser cases.
 
@@ -281,4 +281,4 @@ Official docs: [existing project setup](https://docs.reqnroll.net/latest/install
 
 ## Check The Connection
 
-At the planned checkpoint, run the project's integrated BDD command, reconcile required scenario/Examples identities with execution and binding assertions, and record actual results/gaps in existing task evidence under [SKILL.md](SKILL.md#verify-and-hand-off). Generation/discovery success is setup evidence; only executed assertions establish behavior evidence. Do not claim required excluded/skipped/pending/undefined cases passed or substitute unrelated green tests.
+At the planned checkpoint, run the project's integrated BDD command, reconcile required scenario/Examples identities with execution and binding assertions, and record actual results/gaps in existing task evidence under `testing` ([Scenario-Driven Business Tests](../testing/SKILL.md#scenario-driven-business-tests)). Generation/discovery success is setup evidence; only executed assertions establish behavior evidence. Do not claim required excluded/skipped/pending/undefined cases passed or substitute unrelated green tests.

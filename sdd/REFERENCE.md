@@ -64,7 +64,7 @@ overwrite an input reference and make an old result appear current.
 **Spec examined:** <input reference>
 **Companion:** <actual invocation method and outcome, or missing/unavailable/incompatible reason; skipped-no-grill-me records a skipped companion pass, not proof it ran>
 **Project context inspected:** <specs / plans / docs / files / modules / tests checked before questions>
-**Scenario readiness (behavior work):** <requirement/change and current feature references, agreed vs proposed outcomes, unresolved policy/integration gaps; link existing artifacts>
+**Scenario readiness (behavior work):** <examples shown to the user and agreed, or no second reading with the decisions relied on, or `no agreed scenarios` with the reason; requirement/change and any feature references, agreed vs proposed outcomes, unresolved policy/binding gaps; link existing artifacts>
 ### Context-derived answers
 - <question or assumption>. Answer: <what existing project context shows>. Evidence: <path / symbol / decision record / behavior>.
 ### Decisions
@@ -83,7 +83,7 @@ overwrite an input reference and make an old result appear current.
 **Command:** `<test command>`
 **Result:** <exit status and evidence; baseline failures / unavailable checks separately>
 **Scenario coverage (behavior work):** <link required scenario/Examples identities to bindings/tests, outcome assertions and actual execution results; no duplicate ledger or counts-only proof>
-**Scenario gaps:** <uncovered outcomes, required unexecuted cases, missing deterministic integration, manual verification, deferred automation, blocked checks; explicit waivers under Overrides>
+**Scenario gaps:** <uncovered outcomes, required unexecuted cases, agreed scenarios with no asserting test, missing runner connection, manual verification, deferred automation, blocked checks; explicit waivers under Overrides>
 **Attempts:** <N>
 ### Attempts
 1. <failure + fix>
