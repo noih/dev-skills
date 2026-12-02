@@ -1,6 +1,6 @@
 ---
 name: punch-list
-description: "Use when: the user has tried delivered work (smoke testing, dogfooding, UAT) and reports one or more findings (spacing, copy, wrong default or toggle, minor logic slips) to fix with checkpointed verification; also called a polish pass or snag list. Not for findings during an active spec's implementation (use sdd), refining code quality, polishing prose, reviewing code, or building new behavior."
+description: "Use when: the user has tried delivered work (smoke testing, dogfooding, UAT) and reports one or more findings (spacing, copy, wrong default or toggle, minor logic slips) to fix with checkpointed verification, including short corrections sent one at a time after work was merged or handed over ('this button is too big', 'underline that link'); also called a polish pass or snag list. Not for findings during an active spec's implementation (use sdd), refining code quality, polishing prose, reviewing code, or building new behavior."
 user-invocable: true
 ---
 
@@ -28,7 +28,11 @@ Log every reported finding before fixing any of them, including several reported
 
 Before adding an item, compare it with existing ids. A repeat of a fixed item reopens that id and counts as a failed attempt; a repeat of an open item adds evidence only. A finding reported while another fix is in progress is logged and queued; interrupt the current fix only when the new finding changes its safety, scope, or dependencies. A finding outside the delivered feature's scope is logged, asked about, and recorded on its own issue rather than fixed in passing.
 
-Minimum fields per item: short id, observed vs expected in one line, route, state, evidence, and commit SHA once committed.
+Minimum fields per item: short id, observed vs expected in one line, route, state, evidence, and commit SHA once committed. Show the list in the reply that acknowledges the findings, before the first edit. One line per item is enough:
+
+```
+P1 | header wraps at 320px, expected one row | stay | open | pending: header check at checkpoint
+```
 
 - Route: `stay`, `escalated`, `wontfix`.
 - State: `open`, `fixed`. `fixed` never implies verified.
@@ -83,7 +87,7 @@ Before a completion claim, every item is `verified`, `user-checked`, `not-needed
 ## Hand off
 
 - **`sdd`**: starts after closeout and does not re-run its stages. A fix that changes spec'd behavior returns to the applicable decision or implementation stage through the spec tool; the spec is not edited first to justify the fix. Affected `tests-green` evidence is invalidated under `testing`'s reuse rules and refreshed at the checkpoint.
-- **`delegate`**: not used to split the batch, which stays with the current agent. A required independent review still follows it. An escalated item returns to the development workflow.
+- **`delegate`**: not used to split the batch, which stays with the current agent, and not used to verify fixes one by one: no fix goes to another agent for its own check, and no running agent is paused to make one. The checkpoint's batched run and a required independent review follow it, with the intake list as the record their briefs point to. An escalated item returns to the development workflow.
 - **`issue-tracking`**: fixed items stay on the delivered feature's issue as checkpoint summaries; escalations become follow-ups under its triage and authorization rules. On a closed issue, comment; reopen or open a new issue only per project policy and the user's choice.
 - **`commit-conventions`**, **`testing`**, **`code-review`**: unchanged authority.
 
