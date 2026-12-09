@@ -1,6 +1,6 @@
 ---
 name: punch-list
-description: "Use when: the user has tried delivered work (smoke testing, dogfooding, UAT) and reports one or more findings (spacing, copy, wrong default or toggle, minor logic slips) to fix with checkpointed verification, including short corrections sent one at a time after work was merged or handed over ('this button is too big', 'underline that link'); also called a polish pass or snag list. Not for findings during an active spec's implementation (use sdd), refining code quality, polishing prose, reviewing code, or building new behavior."
+description: "Use when: the user, or a reviewer acting for them such as a product manager, has tried delivered work (smoke testing, dogfooding, UAT) and reports one or more findings (spacing, copy, wrong default or toggle, minor logic slips) to fix with checkpointed verification, including short corrections sent one at a time after work was merged or handed over ('this button is too big', 'underline that link'); also called a polish pass or snag list. Not for findings during an active spec's implementation (use sdd), refining code quality, polishing prose, reviewing code, or building new behavior."
 user-invocable: true
 ---
 
@@ -12,7 +12,7 @@ This skill arranges timing, scope, and records. `testing` decides what evidence 
 
 ## Entry
 
-Start after the feature's development workflow has closed out, or when the user is testing delivered work and reporting what they see. Do not use it to bypass an unfinished `sdd` gate. A delegated agent does not start this skill on its own: it reports the findings to the agent that briefed it.
+Start after the feature's development workflow has closed out, or when the user is testing delivered work and reporting what they see. Review comments on a delivered ticket are findings. Do not use it to bypass an unfinished `sdd` gate. A delegated agent does not start this skill on its own: it reports the findings to the agent that briefed it.
 
 Inherit the delivered feature's requirements, agreed scenarios, valid evidence, known gaps, and linked issue. Do not re-grill, re-plan, or re-verify delivered work by default. If a fix reveals that the delivered feature never actually worked, mark the affected delivery evidence invalid in the primary record, report it at the next checkpoint, and let the user decide whether the item stays here or returns to the development workflow as unfinished scope.
 
@@ -48,6 +48,7 @@ Each finding either stays or escalates. First resolve the expected behavior: che
 4. It changes the substance of authorization, authentication, tenancy, secrets, money, transactions, data integrity, or an irreversible write. Copy and layout inside those screens stay.
 5. It restructures module responsibilities, adds a capability, replaces a dependency, or refactors beyond what the repair needs.
 6. After focused investigation the root cause, affected callers, or verification boundary is still unclear. Two failed fix attempts mean stop and re-diagnose; escalate if it is still unclear afterward.
+7. It adds or redesigns a control, a screen, a navigation path or a flow step that the behavior agreed before delivery does not contain. A statement made while trying the work does not make it agreed. Restoring what was agreed, and a size, spacing, copy or style correction, stays.
 
 File count and module count are not criteria: one defect may require touching a component, its caller, and its test. Uncertain between routes → escalate.
 
@@ -59,9 +60,9 @@ Escalation parks only that item and anything depending on it; the rest continue.
 
 One finding, one fix. Anything else noticed along the way becomes a new log entry, never an edit made in passing. Work solo: the current agent writes the code; do not dispatch subagents to make the fixes.
 
-Do not run scheduled batch verification or review after individual fixes; the checkpoint does that. Focused checks under `testing` remain allowed at any time: a red-then-green run of a regression test written first, a small `playwright-cli` reproduction or confirmation, a diagnostic run for a failure, a check the user asks for, or a check before a later fix builds on this one. For each item, answer `testing`'s evidence-gap question once and record the result; items sharing one logical change may be answered together. Shared styles, reordering that changes keyboard or accessibility behavior, and copy with legal meaning need their own answer.
+Do not run scheduled batch verification or review after individual fixes; the checkpoint does that. Focused checks under `testing` remain allowed at any time, run by the agent that made the fix: a red-then-green run of a regression test written first, a small `playwright-cli` reproduction or confirmation, a diagnostic run for a failure, a check the user asks for, or a check before a later fix builds on this one. For each item, answer `testing`'s evidence-gap question once and record the result; items sharing one logical change may be answered together. Shared styles, reordering that changes keyboard or accessibility behavior, and copy with legal meaning need their own answer.
 
-During the batch, preserve work with explicitly labelled WIP commits. Final `fix:` commits come after the checkpoint, under `commit-conventions`: one commit per item, or one commit for items whose changes share lines in the same file, listing their ids in the body. Rewrite only unpushed WIP, with a soft reset and per-file staging; do not claim intermediate WIP commits were individually verified.
+Commit each fixed item as its final `fix:` commit under `commit-conventions`: one commit per item, or one commit for items whose changes share lines in the same file, listing their ids in the body. A commit says the item is fixed, not that its evidence is in; the intake list carries the evidence state.
 
 ## Checkpoint
 
@@ -69,7 +70,9 @@ Run a checkpoint when any applies:
 
 - The user asks to verify, wrap up, or hand off.
 - The user says an area or flow is done, or the agent is about to start fixing a different one. Moving between screens while reporting is not a trigger.
-- Before claiming completion, splitting final commits, returning to the development workflow, or ending the session.
+- Before claiming the batch complete, pushing or releasing it, handing it to someone else, returning to the development workflow, or ending the session. Reporting one item `fixed` is not a completion claim.
+
+A merge the user asks for mid-batch is not a checkpoint. Merge the fixed items and show each one's evidence state; `pending` stays `pending`. A checkpoint that holds one fix is checked by the agent that made it; nothing goes to another agent.
 
 "Stop here" is a stop instruction: record open items as `pending` with their named check and trigger, note the next action, and stop. This is the only case where `pending` survives a session end; it never counts as a pass.
 
@@ -78,7 +81,7 @@ A checkpoint consists of:
 1. Reconcile the intake list against the actual diff since the last checkpoint: missing entries, unlogged edits, affected shared behavior and callers. Synchronize the primary record.
 2. One `code-review` pass over the diff not yet reviewed or whose review was invalidated, which also re-checks each item's route against the escalation rules. Review findings become new log entries and are routed like any other; land those that would leave the delivered goal unmet, log the rest. Re-check only the affected scope after blocker and major fixes land; do not re-review unchanged scope.
 3. One batched run of the missing or invalidated checks per `testing`, after review fixes have landed, reusing valid evidence. Failures rerun the affected scope until the agreed bar is met or the gap is recorded honestly.
-4. Update each item's evidence state. Split WIP into final commits for items that met their gate.
+4. Update each item's evidence state.
 
 A checkpoint with no new or invalidated scope since the last one records that and runs nothing.
 
