@@ -48,7 +48,7 @@ Keep requirements and implementation details in existing specs/tasks, verificati
 
 For issue titles, descriptions, and comments, follow the user's explicit language request; otherwise use applicable workspace or personal language preferences, falling back to the current conversation language when none apply. Never derive issue content language from this skill's language. Preserve identifiers, technical terms, and exact quoted errors.
 
-Unless project conventions specify otherwise, use comments for meaningful progress and decisions, fields for current state, and the description for current requirements and acceptance conditions; link existing specs for detailed requirements instead of duplicating them.
+Unless project conventions specify otherwise, use comments for meaningful progress and decisions, fields for current state, and the description for current requirements and acceptance conditions; link existing specs for detailed requirements instead of duplicating them. A ticket or comment written for another person states the scenario: who did what, what they saw, what was expected, and the decision or action needed.
 
 Read the issue's current scope, acceptance conditions, dependencies, and relevant activity before changing it. Map progress to the project's actual states; a blocker may be a field, label, or note rather than a separate status. Do not create workflow states or taxonomies merely to fit this skill.
 
