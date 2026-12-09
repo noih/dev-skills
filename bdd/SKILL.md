@@ -32,6 +32,8 @@ Show the examples in the reply that precedes the spec, as a short table:
 
 Where other skills say "agreed scenarios", they mean scenarios written from `agreed` and `settled` rows, scenarios derived from those with the derivation recorded, and scenarios that restate the request where no second reading exists, such as the main path. A scenario from a `proposed` row is not one.
 
+A reply that shows `proposed` rows does not also write the requirements that depend on them; those wait for the answer. Requirements from `agreed` and `settled` rows, and scope no row touches, carry on.
+
 The user's corrections and additions change the rows, and the corrected table is what the spec records ([worked example](REFERENCE.md#example-table)). A scenario the agent wrote carefully is not thereby agreed. When no place in the change has two readings, say so in one line with the decisions relied on, and write the spec; its scenarios then count as agreed.
 
 When no decision-maker is available, keep proposed rows labelled, hold only the work that depends on them and continue the rest. A delegating agent decides only within its own explicit authority.
