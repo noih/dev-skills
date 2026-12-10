@@ -1,12 +1,12 @@
 ---
 name: code-quality
-description: "Use when: writing, reviewing, refactoring, or designing code in any language, especially to evaluate simplicity, readability, naming, abstractions, error handling, maintainability, and code comments."
+description: "Use when writing, reviewing, or refactoring an implementation for simplicity, readability, naming, abstractions, error handling, maintainability, or comments while honoring its intended behavior."
 user-invocable: false
 ---
 
 # Code Quality
 
-These are personal defaults. Follow explicit task constraints and existing project conventions; apply guidance to the requested change, not as a reason for unrelated cleanup.
+Use these defaults for how code is written. Follow explicit task constraints and existing project conventions. Keep implementation improvements within the requested scope and preserve the behavior that callers rely on unless the task changes it.
 
 ## Quality Principles
 

@@ -70,7 +70,8 @@ Choose the entrypoint for the task below; this is not a mandatory pipeline. Scen
 | `video-notes` | Explicit / natural language | Turn accessible video files into connected notes using speech, on-screen text, and visual evidence; save to the user's chosen knowledge system. Acquisition is separate. |
 | `commit-conventions` | Auto | Stage/split coherent commits or write English Conventional Commit messages without AI-attribution trailers, preserving WIP/handoff semantics. |
 | `comments` | Auto | Apply the source-comment prohibition and consumed-OpenAPI-JSDoc exception; distinguish daily work, authorized adoption and established enforcement. |
-| `code-quality` | Auto | Assess naming, simplicity, abstractions, errors and maintainability without unrelated cleanup. |
+| `software-design` | Auto | Decide what a function, data model, or system promises and where responsibilities, state, and dependencies belong. |
+| `code-quality` | Auto | Assess or improve how an implementation is written, including naming, readability, abstractions, and error handling, while honoring its intended behavior. |
 | `backend-principles` | Auto | Choose backend responsibility/layer boundaries or domain modeling when justified; preserve existing architecture. |
 | `api-design` | Auto | Design/review REST contracts: resources, response shapes, pagination, errors, idempotency and versioning. |
 | `nodejs` | Auto | Work on Node.js modules, async errors, processes, filesystem operations and runtime configuration. |
