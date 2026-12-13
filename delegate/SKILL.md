@@ -110,14 +110,14 @@ The driver runs on the model and reasoning level the user chose for the session.
 
 A **tier** is a model's position in its provider's lineup. "Stronger" and "lighter" in this skill always mean tier; reasoning effort does not change it. Within a tier, use the newest version the host lists.
 
-The table gives the tiers for two families and the work that belongs on each, lightest first. It holds the defaults as of November 2026: a routing preference that follows the providers' own positioning, not a benchmark.
+The table gives the tiers for two families and the work that belongs on each, lightest first. It holds the defaults as of December 2026: a routing preference that follows the providers' own positioning, not a benchmark.
 
 | Tier | Claude | GPT / Codex | Work | Effort |
 | --- | --- | --- | --- | --- |
 | Light | `claude-haiku-5-5` | `gpt-6-luna` | A command with a determinate result: run existing tests or a build, read logs, search, report results | `high` |
 | Standard | `claude-sonnet-5-5` | `gpt-6.1-terra` | Interactive execution of explicit cases: browser, capture | `high` |
 | Strong | `claude-opus-5-5` | `gpt-6.2-sol` | Specified or parallel implementation, designing tests, exploratory QA, independent review of cross-file correctness, architecture and spec consistency | `medium`; `high` for a review or a genuinely difficult job |
-| Strongest | `claude-fable-5-2` | `gpt-6.2-astra` | Planning and architecture, high-risk implementation and review, a bounded hard problem: deep security, concurrency, cross-system spec conflicts | `medium`; `high` for a review or a genuinely difficult job |
+| Strongest | `claude-fable-5-2` | `gpt-6.3-astra` | Planning and architecture, high-risk implementation and review, a bounded hard problem: deep security, concurrency, cross-system spec conflicts | `medium`; `high` for a review or a genuinely difficult job |
 
 Three rules hold whatever the table says:
 
