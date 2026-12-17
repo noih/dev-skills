@@ -66,6 +66,7 @@ Choose the entrypoint for the task below; this is not a mandatory pipeline. Scen
 | `ui-parity` | Explicit / natural language | Compare implementation UI/UX with a reference, fix confirmed differences, and deliver current matched screenshots with leader-reviewed decisions. |
 | `issue-tracking` | Natural language / auto | Record meaningful progress, blockers and follow-ups in the chosen tracker/local record under existing authority; no automatic mirror or extra gate. |
 | `road` | Explicit / natural language | Manage ordered Work Items pointing to specs and synchronize their location-based status; this is distinct from implementation or issue completion. |
+| `corp-release` | Explicit / natural language | Release to an environment the customer can reach: classify the environment, publish a version of each changed repository through its release script, and record versions and changes on the deployment ticket. |
 | `daily-work-report` | Explicit / natural language | Draft a PM-facing daily update from work evidence or supplied notes; not implementation, code review or time tracking. |
 | `video-notes` | Explicit / natural language | Turn accessible video files into connected notes using speech, on-screen text, and visual evidence; save to the user's chosen knowledge system. Acquisition is separate. |
 | `commit-conventions` | Auto | Stage/split coherent commits or write English Conventional Commit messages without AI-attribution trailers, preserving WIP/handoff semantics. |
