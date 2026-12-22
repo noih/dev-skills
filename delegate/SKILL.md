@@ -115,8 +115,8 @@ The table gives the tiers for two families and the work that belongs on each, li
 | Tier | Claude | GPT / Codex | Work | Effort |
 | --- | --- | --- | --- | --- |
 | Light | `claude-haiku-5-5` | `gpt-6-luna` | A command with a determinate result: run existing tests or a build, read logs, search, report results | `high` |
-| Standard | `claude-sonnet-5-5` | `gpt-6.1-terra` | Interactive execution of explicit cases: browser, capture | `high` |
-| Strong | `claude-opus-5-5` | `gpt-6.2-sol` | Specified or parallel implementation, designing tests, exploratory QA, independent review of cross-file correctness, architecture and spec consistency | `medium`; `high` for a review or a genuinely difficult job |
+| Standard | `claude-sonnet-5-6` | `gpt-6.1-terra` | Interactive execution of explicit cases: browser, capture | `high` |
+| Strong | `claude-opus-5-6` | `gpt-6.2-sol` | Specified or parallel implementation, designing tests, exploratory QA, independent review of cross-file correctness, architecture and spec consistency | `medium`; `high` for a review or a genuinely difficult job |
 | Strongest | `claude-fable-5-2` | `gpt-6.3-astra` | Planning and architecture, high-risk implementation and review, a bounded hard problem: deep security, concurrency, cross-system spec conflicts | `medium`; `high` for a review or a genuinely difficult job |
 
 Three rules hold whatever the table says:
