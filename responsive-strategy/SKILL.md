@@ -13,10 +13,12 @@ Use the user's stated support range first, then project requirements, designs an
 | --- | --- |
 | Desktop-only business application | Full functionality from 1280px. Design around 1440px and check for excessive stretching at 1920px or wider. |
 | Desktop and tablet | Full functionality from 768px. |
-| General site with phone support | Full functionality from 320px. |
+| General site with phone support | Full functionality from 375px. Design around 390px on phones and 1440px on desktops. Check larger phones at 430px. |
 | Specialized workspace or editor | Derive the minimum from the space needed for the core workflow. |
 
 With the desktop default, spot-check 1024–1279px for usability. A collapsed sidebar or locally scrolling table is fine if essential actions remain reachable. Report these findings separately from full-support failures. Skip smaller widths and phone-specific layouts unless requested.
+
+With the phone default, spot-check 360px for readable content and reachable actions. Report usability issues there separately from full-support failures. Check 320px only when explicitly requested or required by the project or applicable accessibility criteria.
 
 Viewport limits do not set a minimum component width. A desktop side panel can still be narrow. Assess zoom and accessibility requirements independently of device support.
 
