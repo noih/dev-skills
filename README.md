@@ -64,6 +64,7 @@ Choose the entrypoint for the task below; this is not a mandatory pipeline. Scen
 | `code-review` | Auto | Review a concrete change for production risks and evidence gaps; a review request alone does not authorize fixes or new gates. |
 | `punch-list` | Explicit / natural language | Repair user-reported deviations after trying delivered work, with intake, bounded fixes and checkpointed verification; new scope returns to development. |
 | `ui-parity` | Explicit / natural language | Compare implementation UI/UX with a reference, fix confirmed differences, and deliver current matched screenshots with leader-reviewed decisions. |
+| `responsive-strategy` | Auto | Design, fix, or verify responsive web layouts across viewport and container sizes, including zoom, touch, and keyboard behavior. |
 | `issue-tracking` | Natural language / auto | Record meaningful progress, blockers and follow-ups in the chosen tracker/local record under existing authority; no automatic mirror or extra gate. |
 | `road` | Explicit / natural language | Manage ordered Work Items pointing to specs and synchronize their location-based status; this is distinct from implementation or issue completion. |
 | `corp-release` | Explicit / natural language | Release to an environment the customer can reach: classify the environment, publish a version of each changed repository through its release script, and record versions and changes on the deployment ticket. |
