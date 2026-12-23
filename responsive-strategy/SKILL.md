@@ -1,11 +1,24 @@
 ---
 name: responsive-strategy
-description: "Use for responsive web layout work and audits, including mobile overflow, reflow at zoom, container breakpoints, hover-only actions on touch screens, and controls obscured by browser bars or the on-screen keyboard."
+description: "Use for responsive web layout work and audits, including desktop-only layouts, container breakpoints, overflow, reflow at zoom, hover-only actions and controls obscured by browser bars or the on-screen keyboard."
 ---
 
 # Responsive strategy
 
 ## Scope
+
+Use the user's stated support range first, then project requirements, designs and established conventions. Fill gaps with the defaults below. Measure viewport width in CSS pixels. These are verification targets, not prescribed CSS breakpoints.
+
+| Product | Default coverage |
+| --- | --- |
+| Desktop-only business application | Full functionality from 1280px. Design around 1440px and check for excessive stretching at 1920px or wider. |
+| Desktop and tablet | Full functionality from 768px. |
+| General site with phone support | Full functionality from 320px. |
+| Specialized workspace or editor | Derive the minimum from the space needed for the core workflow. |
+
+With the desktop default, spot-check 1024–1279px for usability. A collapsed sidebar or locally scrolling table is fine if essential actions remain reachable. Report these findings separately from full-support failures. Skip smaller widths and phone-specific layouts unless requested.
+
+Viewport limits do not set a minimum component width. A desktop side panel can still be narrow. Assess zoom and accessibility requirements independently of device support.
 
 Reproduce the affected flow with real content. Record the failing state, viewport and available component width. For new layouts, identify what must remain readable and operable as space shrinks.
 
@@ -30,10 +43,10 @@ Find the first element that needs more room than its parent provides. Inspect co
 
 ## Input and viewport
 
-- Keep essential actions available by tap and keyboard with visible focus and enough space between touch targets. Use hover as an enhancement. Check `hover` and `pointer` capabilities for hover effects and preserve touch access on hybrid devices.
+- Keep essential actions keyboard accessible with visible focus. Use hover as an enhancement. Check `hover` and `pointer` capabilities and allow enough space between touch targets on touch and hybrid devices.
 - Preserve browser zoom. For fluid text, include a font-relative term such as `rem` in the preferred value of `clamp()`. Verify enlargement and reflow in the rendered page.
 - For a full-height shell that follows browser controls, consider `dvh`. For a stable section that must fit while those controls are visible, consider `svh`.
-- Allow for safe-area insets on edge-aligned controls. Check the focused field and submit action with the software keyboard open. Viewport units alone cannot guarantee keyboard clearance.
+- Allow for safe-area insets on edge-aligned controls. Where software keyboards are in scope, check the focused field and submit action with the keyboard open. Viewport units alone cannot guarantee keyboard clearance.
 
 ## Responsive transformations
 
@@ -47,7 +60,7 @@ Choose the narrow layout around the user's task. Preserve information, actions, 
 
 Use the project's runner for existing regressions. For exploration, use an isolated browser session such as Playwright CLI without adding a project dependency. Use the project's browser test setup for repeatable checks.
 
-1. Reproduce the original state. Check 320 CSS px, a representative wide view, and just below, at and above each affected breakpoint. For container queries, vary the parent width at a fixed viewport.
+1. Reproduce the original state. Check the supported minimum and a representative wide view. Test just below, at and above affected viewport breakpoints within scope. For container queries, vary the parent width at a fixed supported viewport.
 2. At each width, check for page-level horizontal overflow in the rendered document.
 
    ```js
@@ -55,7 +68,7 @@ Use the project's runner for existing regressions. For exploration, use an isola
    ```
 
    A false result calls for tracing the excess width. A true result still requires a visual check for clipped text, overlapping controls and unreachable content. Exercise intentional scrolling inside components.
-3. Complete the affected flow by keyboard and touch. Check zoom or text enlargement separately from viewport resizing. Resize with an active selection or open panel where relevant.
-4. For sticky controls and full-height views, check short landscape screens, browser bars expanding and collapsing, and the software keyboard. Use real hardware when available.
+3. Complete the affected flow by keyboard and supported pointer inputs, including touch where applicable. Check zoom or text enlargement separately from viewport resizing. Resize with an active selection or open panel where relevant.
+4. For sticky controls and full-height views, check short windows. Where supported devices warrant it, test landscape orientation, browser bars expanding and collapsing, and the software keyboard. Use real hardware when available.
 
 Report the widths, states and input methods checked, any remaining failures, and which observations came from emulation or hardware. Identify untested device behavior explicitly.
